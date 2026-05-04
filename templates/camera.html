@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Face Recognition Camera</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:#e8f5f0;
+font-family:Arial;
+}
+
+/* header */
+
+.header{
+background:#0f766e;
+color:white;
+padding:15px;
+text-align:center;
+font-size:26px;
+font-weight:bold;
+}
+
+/* camera container */
+
+.camera-container{
+display:flex;
+justify-content:center;
+margin-top:40px;
+}
+
+/* camera box */
+
+.camera-box{
+position:relative;
+width:500px;
+border-radius:20px;
+overflow:hidden;
+box-shadow:0px 10px 30px rgba(0,0,0,0.3);
+}
+
+/* camera video */
+
+.camera-box img{
+width:100%;
+}
+
+/* scanner frame */
+
+.scanner-frame{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:250px;
+height:250px;
+border:4px solid #00ff9c;
+border-radius:15px;
+box-shadow:0 0 20px rgba(0,255,150,0.9);
+pointer-events:none;
+}
+
+/* scanning line */
+
+.scan-line{
+position:absolute;
+width:100%;
+height:3px;
+background:#00ff9c;
+animation:scan 2s infinite linear;
+}
+
+@keyframes scan{
+
+0%{ top:0%; }
+
+100%{ top:100%; }
+
+}
+
+/* STATUS BOX */
+
+.status{
+width:420px;
+margin:25px auto;
+padding:18px;
+border-radius:10px;
+font-size:18px;
+font-weight:bold;
+text-align:center;
+}
+
+/* waiting */
+
+.waiting{
+background:#e2e3e5;
+color:#41464b;
+}
+
+/* attendance success */
+
+.success{
+background:#d1e7dd;
+color:#0f5132;
+}
+
+/* already marked */
+
+.warning{
+background:#fff3cd;
+color:#664d03;
+}
+
+/* face not recognized */
+
+.error{
+background:#f8d7da;
+color:#842029;
+}
+
+.back-btn{
+margin-top:30px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+Face Recognition Attendance
+</div>
+
+<div class="container text-center">
+
+<h3 class="mt-4">Scan Face for Attendance</h3>
+
+<div class="camera-container">
+
+<div class="camera-box">
+
+<img src="/video">
+
+<div class="scanner-frame">
+<div class="scan-line"></div>
+</div>
+
+</div>
+
+</div>
+
+<!-- STATUS MESSAGE -->
+
+<div id="statusBox" class="status waiting">
+Waiting for face detection...
+</div>
+
+<div class="back-btn">
+
+<a href="/dashboard" class="btn btn-dark">
+⬅ Back to Dashboard
+</a>
+
+</div>
+
+</div>
+
+
+<script>
+
+function updateStatus(){
+
+fetch('/status')
+.then(response => response.json())
+.then(data => {
+
+let box = document.getElementById("statusBox")
+let message = data.message
+
+box.innerText = message
+
+box.className = "status"
+
+if(message.includes("Attendance Marked")){
+    box.classList.add("success")
+}
+else if(message.includes("Already Marked")){
+    box.classList.add("warning")
+}
+else if(message.includes("Not Recognized")){
+    box.classList.add("error")
+}
+else{
+    box.classList.add("waiting")
+}
+
+})
+
+}
+
+setInterval(updateStatus,1000)
+
+</script>
+
+</body>
+</html>

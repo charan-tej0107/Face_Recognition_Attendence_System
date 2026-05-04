@@ -1,0 +1,10 @@
+import cv2
+
+def check_blink(frame):
+
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+    if gray.mean() > 50:
+        return True
+
+    return False
